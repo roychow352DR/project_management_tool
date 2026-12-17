@@ -91,7 +91,7 @@ Open [localhost:3000](http://localhost:3000/). No npm dependencies are required.
 ## Features
 
 - Create projects and create, edit, and delete tasks. Delete projects with all associated tasks; restore deleted items from Trash.
-- Overview, List, Board, Backlog, and Gantt views use the same persistent data.
+- Overview, List, Board, Backlog, Gantt, and Milestone views use the same persistent data.
 - Search and filter tasks by status. Overview and QA Tasks show active sidebar highlights.
 - White light mode and a navy dark mode, with a remembered browser preference and navy theme accents.
 - Workspace settings for adding, renaming, and removing QA Owners, statuses, priorities, and groups.
@@ -99,6 +99,7 @@ Open [localhost:3000](http://localhost:3000/). No npm dependencies are required.
 - QA Owners, priorities, descriptions, date ranges, and finish-to-start dependencies.
 - Gantt bars generated from dates, with status colors, dependency connectors, milestones, zoom, today marker, and collapsible groups. Daily, Monthly, and Quarterly displays use calendar boundaries.
 - Drag Gantt bars to reschedule; downstream tasks shift to respect dependencies.
+- Drag QA Tasks / List row handles to reorder tasks; Gantt charts and exports follow the saved order.
 - Drag Kanban cards between workflow states.
 - Export Gantt charts as PNG images, SVG images, or PDF documents. PDFs use chart-sized pages with automatic row/date pagination and repeated labels. CSV exports follow the selected List fields.
 - Save List column visibility and order per project, including built-in and custom fields.
@@ -137,6 +138,7 @@ The tests cover legacy-data migration, dropdown renames/removal, custom values, 
 
 - **Field settings → Statuses**: choose a color for each status. Colors appear in List status badges, Board cards/columns, Gantt bars, milestones, and chart exports.
 - **List → Columns**: select visible fields and move them up/down to set column order. **Apply** saves the layout for the current project. Task name and Actions remain visible; hidden fields retain their data.
+- **QA Tasks / List → Reorder**: drag a row's grip above or below another task. The insertion line shows the destination. You can also focus the grip and use **Alt + ↑ / ↓**. Order saves automatically and survives reloads; Gantt charts and exports follow the same order. Parent tasks move with their subtasks; subtasks reorder within the same parent. Search and filters remain usable while reordering, with hidden tasks retained. Backlog supports separate reordering. Dates, dependencies, status, and group assignments stay unchanged. Gantt retains group labels, repeating a heading when tasks from different groups are interleaved; collapsing a group hides all its tasks.
 - **Gantt display**: select Daily, Monthly, or Quarterly, with default horizons of 180 days, 24 months, or 12 quarters. Select a shorter or longer horizon, scroll horizontally, use the date slider, or move with the earlier/later arrows. Arrows extend the timeline when its edge is reached. Monthly and Quarterly periods align with calendar boundaries; Monthly uses quarter/month headers. Zoom changes the scale; dragging bars moves tasks by whole days. The TODAY marker uses 11px text.
 - **Gantt → Export**: opens a preview for PDF, PNG, or SVG, with adjustable start/end dates, preview zoom, and page navigation. The complete selected date range—including empty planning periods—is retained. Current search/status filters apply; collapsed groups are expanded in the export. PDF defaults to the Full range layout on each page with task rows continued as needed; Detailed pages split the timeline for larger labels. The preview and download use the same chart rendering. PDF pages contain high-resolution chart images; SVG retains vector text. Very large images are directed to PDF; PDF exports are limited to 200 pages.
 
@@ -187,3 +189,19 @@ The interactive chart and exports use a white background by default. The **Dark 
 Both modes retain fine calendar grid lines, 18px rounded bars, 36px rows, 24px vertical body padding, and a centered status legend. The current period is highlighted with the navy theme accent. Body text is 12px and the TODAY label is 11px. Figtree is bundled locally and embedded in SVG exports, so chart typography does not depend on remote font requests. The source PDF is image-based; Figtree approximates its visual appearance.
 
 PDF pages follow the chart dimensions with padding built into the chart, avoiding blank paper below short schedules. Existing status colors, task data, date ranges, dependencies, and export controls are retained. Font source and license: [Figtree](https://github.com/erikdkennedy/figtree), `public/fonts/OFL-Figtree.txt`.
+
+## Task milestones
+
+Open a project, select **Milestone**, and choose a **Task**. The task selector includes tasks and subtasks, including Backlog tasks. The chart uses the selected task's **Start date** and **End date** (shown as **Due date** in Milestone). Use **Edit task dates** to change them in task settings. Both dates are required before adding milestones.
+
+Use **Add milestone** to enter a completion percentage (0–100), a name, or both; choose a date within the task period, inclusive of its start and due dates. Notes are optional (up to 1,000 characters). A percentage with no name creates a label such as **20% completed**. Completion percentages describe milestone targets and do not change the task's status or actual progress. **Edit** changes a milestone; **Remove** asks for confirmation before permanently deleting it.
+
+For example, a regression task dated **15 Dec 2026 – 08 Jan 2027** can have **20% completed on 18 Dec**, **50% on 25 Dec**, **75% on 01 Jan 2027**, and **100% on 08 Jan 2027**. The chart displays one continuous bar for the full task period, with milestones anchored to their exact dates and labels alternating above and below the bar. Nearby milestones use extra label rows to avoid overlap. Calendar labels appear inside the bar. **Fit entire timeline** shows the whole bar; **100% · Larger labels** allows scrolling for a closer view.
+
+**Today** shows the current date in the viewer's local timezone. A dashed marker crosses the bar when today is within the task period. For past or future tasks, the date remains visible with **After task due date** or **Before task start**. The on-screen date refreshes across midnight; each export keeps the same date on every page. PDF and PNG use the same timeline style, with full notes below the chart.
+
+Changing task dates updates the chart period. Existing milestone dates are retained; any that fall outside the new period are flagged for correction and omitted from the chart. Adjust or remove those milestones before exporting. Clearing a task date keeps its milestones and disables additions/exports until both dates are set again.
+
+**Export** previews **PDF** and **PNG** downloads for the selected task, including its name, project, start/due dates, completion targets, and notes. PDF paginates long charts with a repeated task period; PNG exports a single image, subject to image-size limits. Task filters do not affect milestones. Deleting or restoring tasks and projects carries their milestones with them.
+
+Milestones saved by the earlier project-based version remain under **Unassigned milestones**. Select a task whose dates include a milestone, then use **Assign to selected task**. Existing data is retained until assigned.

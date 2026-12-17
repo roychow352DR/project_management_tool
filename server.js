@@ -1,4 +1,5 @@
 import http from 'node:http';
+import {validateWorkspaceMilestones} from './public/milestones.js';
 import {readFile,writeFile,mkdir,rename} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -23,7 +24,7 @@ http.createServer(async(req,res)=>{try{
  if(url.pathname==='/api/workspace'){
  if(req.method==='GET'){res.setHeader('Content-Type','application/json');return res.end(JSON.stringify(state));}
  if(req.method==='PUT'){const chunks=[];let bytes=0;for await(const chunk of req){bytes+=chunk.length;if(bytes>maxWorkspaceBytes){res.writeHead(413);return res.end('Workspace size limit exceeded');}chunks.push(chunk);}const body=Buffer.concat(chunks).toString('utf8');
- let next;try{next=JSON.parse(body);if(!Array.isArray(next.projects)||!Array.isArray(next.tasks)||next.tasks.some(t=>!t.id||!t.title||!validTaskSchedule(t)||(t.backlog!==undefined&&typeof t.backlog!=='boolean')))throw Error();validateTaskHierarchy(next.tasks);if(next.projects.some(p=>p.ganttShowSubtasks!==undefined&&typeof p.ganttShowSubtasks!=='boolean'))throw Error();}catch{res.writeHead(400);return res.end('Invalid workspace');}
+ let next;try{next=JSON.parse(body);if(!Array.isArray(next.projects)||!Array.isArray(next.tasks)||next.tasks.some(t=>!t.id||!t.title||!validTaskSchedule(t)||(t.backlog!==undefined&&typeof t.backlog!=='boolean')))throw Error();validateTaskHierarchy(next.tasks);validateWorkspaceMilestones(next,state);if(next.projects.some(p=>p.ganttShowSubtasks!==undefined&&typeof p.ganttShowSubtasks!=='boolean'))throw Error();}catch{res.writeHead(400);return res.end('Invalid workspace');}
  migrateTaskIds(next);
  await (queue=queue.catch(()=>{}).then(async()=>{next.nextTaskNumber=nextTaskId({...next,nextTaskNumber:state.nextTaskNumber});await writeFile(file+'.tmp',JSON.stringify(next,null,2));await rename(file+'.tmp',file);state=next;}));res.writeHead(204);return res.end();}
  res.writeHead(405);return res.end();}

@@ -38,9 +38,11 @@ export function normalize(state) {
   state.settings.options.status.forEach((option, index) => { option.color ??= defaultStatusColor(index); });
   state.settings.options.priority.forEach((option, index) => { option.color ??= defaultPriorityColor(option.label,index); });
   for (const task of [...state.tasks,...state.trash.flatMap(entry=>entry.tasks)]) {
-    task.customValues ??= {}; task.owner ??= ''; task.start ??= ''; task.end ??= ''; task.backlog ??= false; task.parentId ??= '';
+    task.customValues ??= {}; task.owner ??= ''; task.start ??= ''; task.end ??= ''; task.backlog ??= false; task.parentId ??= ''; task.milestones ??= [];
   }
-  for (const project of state.projects) project.ganttShowSubtasks ??= false;
+  for (const project of [...state.projects, ...state.trash.flatMap(entry => entry.project ? [entry.project] : [])]) {
+    project.ganttShowSubtasks ??= false;
+  }
   return state;
 }
 export function statusColor(state, label) {
