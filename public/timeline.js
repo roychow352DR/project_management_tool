@@ -49,10 +49,17 @@ export function timelineTicks({start, end, dayWidth, scale}) {
   return {top:segments(scale==='daily'?'month':'year'),bottom:segments(scale==='daily'?'day':scale==='monthly'?'month':'quarter')};
 }
 export function ganttRows(tasks, groups, collapsed = new Set(), allTasks = tasks) {
-  return groups.flatMap(group => {
-    const members=orderTaskTree(tasks.filter(t=>t.group===group&&isGanttTask(t)),allTasks);
-    return members.length ? [{group}, ...(collapsed.has(group)?[]:members)] : [];
-  });
+  const allowedGroups = new Set(groups), rows = [], hiddenGroups = new Set();
+  const members = orderTaskTree(tasks.filter(task => allowedGroups.has(task.group) && isGanttTask(task)), allTasks);
+  let previousGroup;
+  for (const task of members) {
+    if (hiddenGroups.has(task.group)) continue;
+    if (task.group !== previousGroup) rows.push({group: task.group});
+    previousGroup = task.group;
+    if (collapsed.has(task.group)) hiddenGroups.add(task.group);
+    else rows.push(task);
+  }
+  return rows;
 }
 export function timelineWindow(timeline, start, end, width) {
   const range={...timeline,start,end,width,dayWidth:width/(end-start)};
